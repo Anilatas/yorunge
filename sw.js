@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yorunge-app-v18';
+const CACHE_NAME = 'yorunge-app-v19';
 const APP_SHELL = [
   './',
   './home.html',
@@ -9,7 +9,7 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './app-tools.js',
   './sync-client.js',
-  './galaksi.js',
+  './galaksi.js?v=19',
   './pwa.js',
   './assets/yorunge-emblem.png',
   './assets/pwa-icon-192.png',

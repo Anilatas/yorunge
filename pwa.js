@@ -44,7 +44,7 @@
   });
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register('./sw.js')
+    navigator.serviceWorker.register('./sw.js?v=19')
       .catch((error) => console.error('Çevrimdışı kullanım başlatılamadı:', error));
   }
 })();
