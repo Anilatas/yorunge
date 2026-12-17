@@ -119,6 +119,11 @@
   importButton.className = 'nav-btn';
   importButton.textContent = isMobileDevice ? '📂 Dosyadan yedeği yükle' : '⬆ Yedekten yükle';
 
+  const copyBackupButton = document.createElement('button');
+  copyBackupButton.type = 'button';
+  copyBackupButton.className = 'nav-btn';
+  copyBackupButton.textContent = '📋 Yedeği metin olarak kopyala';
+
   const tourButton = document.createElement('button');
   tourButton.type = 'button';
   tourButton.className = 'nav-btn';
@@ -126,11 +131,11 @@
 
   const fileInput = document.createElement('input');
   fileInput.type = 'file';
-  fileInput.accept = `.json,.${BACKUP_EXTENSION},application/json`;
+  fileInput.accept = `.json,.${BACKUP_EXTENSION},application/json,text/json,*/*`;
   fileInput.hidden = true;
   const menu = nav.querySelector('.brand-tools-panel');
-  if (menu) menu.append(tourButton, exportButton, importButton, fileInput);
-  else nav.append(tourButton, exportButton, importButton, fileInput);
+  if (menu) menu.append(tourButton, exportButton, copyBackupButton, importButton, fileInput);
+  else nav.append(tourButton, exportButton, copyBackupButton, importButton, fileInput);
 
   function parseJsonValue(value) {
     try {
@@ -311,7 +316,7 @@
       localStorage: localStorageData,
       notes: await getNotes()
     };
-    const fileName = `yorunge-yedek-${new Date().toISOString().slice(0, 10)}.${BACKUP_EXTENSION}`;
+    const fileName = `yorunge-yedek-${new Date().toISOString().slice(0, 10)}.json`;
     const blob = new Blob([JSON.stringify(backup, null, 2)], {
       type: 'application/json'
     });
@@ -341,7 +346,7 @@
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    alert('Yedek dosyası kaydedildi. Dosyayı telefonu başka bir cihazla paylaşmak için "Dosyalar" uygulamasından bulun. API anahtarı güvenlik için yedeğe dahil edilmedi.');
+    alert('Yedek dosyası kaydedildi. Dosya telefonunun İndirilenler veya Dosyalar bölümünde bulunur. API anahtarı güvenlik için yedeğe dahil edilmedi.');
   }
 
   function validateBackup(backup) {
@@ -567,6 +572,40 @@
       console.error('Yedek oluşturulamadı:', error);
       alert(`Yedek oluşturulamadı: ${error.message}`);
     });
+  });
+  copyBackupButton.addEventListener('click', async () => {
+    closeToolsPanel();
+    try {
+      const localStorageData = {};
+      STORAGE_KEYS.forEach((key) => {
+        const value = localStorage.getItem(key);
+        if (value !== null) localStorageData[key] = value;
+      });
+      const backup = {
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        createdAt: new Date().toISOString(),
+        localStorage: localStorageData,
+        notes: await getNotes()
+      };
+      const text = JSON.stringify(backup, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+      }
+      alert('Yedek metni panoya kopyalandı. Bir Dosya uygulamasına veya not uygulamasına yapıştırıp .json adıyla kaydedebilirsin.');
+    } catch (error) {
+      console.error('Yedek metni kopyalanamadı:', error);
+      alert(`Yedek metni kopyalanamadı: ${error.message}`);
+    }
   });
   importButton.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', () => {

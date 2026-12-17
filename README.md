@@ -26,9 +26,9 @@ Mobil cihazlar için yedek aktarımı:
 
 - Mobilde **Yedeği paylaş** düğmesini kullan; Android/iOS destekliyorsa sistem paylaşım menüsü açılır.
 - Dosyayı WhatsApp, Dosyalar, Drive veya başka bir cihaza aktarabilirsin.
-- Yedek dosyası `yorunge-yedek-YYYY-AA-GG.yorunge` adını taşır.
+- Yedek dosyası telefonlarda tanınan standart `yorunge-yedek-YYYY-AA-GG.json` adını taşır.
 - Yeni cihazda **Dosyadan yedeği yükle** düğmesini kullan ve aynı dosyayı seç.
-- Mobil tarayıcı paylaşım dosyalarını desteklemiyorsa `.yorunge` dosyası indirme klasörüne kaydedilir.
+- Mobil tarayıcı paylaşım dosyalarını desteklemiyorsa JSON dosyası indirme klasörüne kaydedilir.
 
 Program, Pomodoro ve galaksi ilerlemesi tarayıcının yerel depolama alanında, ders notları ise IndexedDB'de tutulur. GitHub Pages üzerinde bu veriler cihazlar arasında eşitlenmez. Ev Wi-Fi ağında eşitleme için isteğe bağlı `sync-server.js` sunucusu kullanılabilir:
 

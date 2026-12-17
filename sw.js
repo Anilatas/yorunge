@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yorunge-app-v13';
+const CACHE_NAME = 'yorunge-app-v15';
 const APP_SHELL = [
   './',
   './home.html',
