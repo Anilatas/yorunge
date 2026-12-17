@@ -4,10 +4,14 @@
   const MAX_RESEARCH_LEVEL = 3;
   const PLANETS = [
     { id: 'moon', name: 'Ay', icon: '🌙', color: '#c4b5fd', unlockCost: 0, requiredLevel: 1, orbitRatio: 0.2, orbitPeriod: 18, eccentricity: 0.05, inclination: -8, phase: 0.55, title: 'Ay jeolojisi', description: 'Ay yüzeyindeki kraterleri ve kayaçları incele.' },
-    { id: 'mars', name: 'Mars', icon: '🔴', color: '#fb7185', unlockCost: 140, requiredLevel: 2, orbitRatio: 0.36, orbitPeriod: 31, eccentricity: 0.09, inclination: 7, phase: 2.1, title: 'Mars’ta su izleri', description: 'Kızıl gezegenin geçmişindeki su izlerini araştır.' },
-    { id: 'europa', name: 'Europa', icon: '🧊', color: '#67e8f9', unlockCost: 300, requiredLevel: 3, orbitRatio: 0.53, orbitPeriod: 47, eccentricity: 0.07, inclination: -13, phase: 3.7, title: 'Buz altı okyanusu', description: 'Europa’nın buz kabuğunun altındaki okyanusu keşfet.' },
-    { id: 'titan', name: 'Titan', icon: '🪐', color: '#fbbf24', unlockCost: 500, requiredLevel: 4, orbitRatio: 0.7, orbitPeriod: 68, eccentricity: 0.12, inclination: 11, phase: 5.2, title: 'Titan atmosferi', description: 'Satürn’ün uydusundaki yoğun atmosferi çözümle.' },
-    { id: 'kepler', name: 'Kepler-186f', icon: '🌍', color: '#4ade80', unlockCost: 800, requiredLevel: 5, orbitRatio: 0.86, orbitPeriod: 96, eccentricity: 0.16, inclination: -17, phase: 0.2, title: 'Yeni yaşam olasılıkları', description: 'Uzak bir yıldızın yaşanabilir bölgesini araştır.' }
+    { id: 'mars', name: 'Mars', icon: '🔴', color: '#fb7185', unlockCost: 900, requiredLevel: 2, orbitRatio: 0.36, orbitPeriod: 31, eccentricity: 0.09, inclination: 7, phase: 2.1, title: 'Mars’ta su izleri', description: 'Kızıl gezegenin geçmişindeki su izlerini araştır.' },
+    { id: 'europa', name: 'Europa', icon: '🧊', color: '#67e8f9', unlockCost: 2600, requiredLevel: 3, orbitRatio: 0.53, orbitPeriod: 47, eccentricity: 0.07, inclination: -13, phase: 3.7, title: 'Buz altı okyanusu', description: 'Europa’nın buz kabuğunun altındaki okyanusu keşfet.' },
+    { id: 'titan', name: 'Titan', icon: '🪐', color: '#fbbf24', unlockCost: 5200, requiredLevel: 4, orbitRatio: 0.7, orbitPeriod: 68, eccentricity: 0.12, inclination: 11, phase: 5.2, title: 'Titan atmosferi', description: 'Satürn’ün uydusundaki yoğun atmosferi çözümle.' },
+    { id: 'kepler', name: 'Kepler-186f', icon: '🌍', color: '#4ade80', unlockCost: 9500, requiredLevel: 5, orbitRatio: 0.86, orbitPeriod: 96, eccentricity: 0.16, inclination: -17, phase: 0.2, title: 'Yeni yaşam olasılıkları', description: 'Uzak bir yıldızın yaşanabilir bölgesini araştır.' },
+    { id: 'proxima', name: 'Proxima b', icon: '🟠', color: '#fdba74', unlockCost: 18000, requiredLevel: 8, orbitRatio: 0.92, orbitPeriod: 132, eccentricity: 0.18, inclination: 14, phase: 1.3, title: 'Kırmızı cüve çevresi', description: 'En yakın komşu yıldızın gezegenlerini incele.' },
+    { id: 'trappist', name: 'TRAPPIST-1e', icon: '🪨', color: '#a78bfa', unlockCost: 32000, requiredLevel: 12, orbitRatio: 0.96, orbitPeriod: 176, eccentricity: 0.11, inclination: -19, phase: 4.1, title: 'Yedi gezegenli sistem', description: 'Yakın geçmişe ışık tutan kaya gezegenleri araştır.' },
+    { id: 'lyra', name: 'Lyra Prime', icon: '💎', color: '#38bdf8', unlockCost: 52000, requiredLevel: 18, orbitRatio: 1.0, orbitPeriod: 225, eccentricity: 0.14, inclination: 9, phase: 2.8, title: 'Kutup kristalleri', description: 'Lyra yıldızının kristal gezegenlerini haritala.' },
+    { id: 'nova', name: 'Nova-9', icon: '🌠', color: '#f0abfc', unlockCost: 76000, requiredLevel: 25, orbitRatio: 1.04, orbitPeriod: 280, eccentricity: 0.21, inclination: -12, phase: 5.6, title: 'Nova kalıntıları', description: 'Süpernova kalıntıları arasındaki yörüngeleri incele.' }
   ];
   const PLANET_IDS = new Set(PLANETS.map((planet) => planet.id));
 
@@ -129,7 +133,7 @@
     });
 
     state.focusMinutes = archivedMinutes + historyMinutes;
-    state.points = state.focusMinutes + (state.completedPomodoros * 5);
+    state.points = state.focusMinutes + (state.completedPomodoros * 2);
     state.rewardedSessions = [...new Set(state.rewardedSessions)];
     const sortedDates = [...focusDates].sort();
     if (sortedDates.length) {
@@ -164,7 +168,7 @@
         ...planet,
         unlocked: state.unlockedPlanets.includes(planet.id),
         researchLevel: state.research[planet.id] || 0,
-        researchCost: 25 + (state.research[planet.id] || 0) * 25
+        researchCost: 100 + (state.research[planet.id] || 0) * 125
       }))
     };
   }
@@ -193,7 +197,7 @@
     state.lastFocusDate = today;
     state.focusMinutes += minutes;
     state.completedPomodoros += 1;
-    const pointsEarned = minutes + 5;
+    const pointsEarned = minutes + 2;
     state.points += pointsEarned;
     state.rewardedSessions.push(session.sessionId);
     writeState(state);
@@ -222,7 +226,7 @@
     if (!state.unlockedPlanets.includes(planetId)) throw new Error('Önce bu gezegeni keşfetmelisin.');
     const currentLevel = state.research[planetId] || 0;
     if (currentLevel >= MAX_RESEARCH_LEVEL) throw new Error('Bu gezegendeki araştırma tamamlandı.');
-    const cost = 25 + currentLevel * 25;
+    const cost = 100 + currentLevel * 125;
     if (state.points < cost) throw new Error('Araştırma için yeterli yıldız tozun yok.');
 
     state.points -= cost;
@@ -345,7 +349,7 @@
         node.className = 'planet-node';
         node.dataset.planet = planet.id;
         node.style.setProperty('--planet-color', planet.color);
-        node.style.setProperty('--planet-size', `${28 + index * 3}px`);
+        node.style.setProperty('--planet-size', `${24 + index * 2}px`);
         node.setAttribute('aria-pressed', 'false');
         node.setAttribute('aria-label', `${planet.name} gezegenini seç`);
 

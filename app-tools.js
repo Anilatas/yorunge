@@ -230,7 +230,7 @@
       ));
     }
     if (key === 'yorunge_galaxy_v1') {
-      const planetIds = ['moon', 'mars', 'europa', 'titan', 'kepler'];
+      const planetIds = ['moon', 'mars', 'europa', 'titan', 'kepler', 'proxima', 'trappist', 'lyra', 'nova'];
       return isPlainObject(parsed)
         && parsed.version === 1
         && Number.isSafeInteger(parsed.points) && parsed.points >= 0
