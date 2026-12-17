@@ -412,7 +412,7 @@
         const z = Math.sin(eccentricAnomaly) * distance * 0.24;
         node.style.zIndex = String(Math.round(y + radius + 2));
         node.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${z}px) rotateZ(${-yaw}deg) rotateX(${-tilt}deg)`;
-        disc.textContent = node.dataset.locked === 'true' ? '🔒' : planet.icon;
+        disc.textContent = '';
       });
     }
 
@@ -542,7 +542,7 @@
           entry.node.setAttribute('aria-label', planet.unlocked
             ? `${planet.name} gezegenini seç`
             : `${planet.name}, kilitli. Seviye ${planet.requiredLevel} ve ${planet.unlockCost} yıldız tozu gerekiyor.`);
-          entry.disc.textContent = planet.unlocked ? planet.icon : '🔒';
+          entry.disc.textContent = '';
         });
         renderPlanetDetail(snapshot);
         startScene();
