@@ -1,13 +1,15 @@
-const CACHE_NAME = 'yorunge-app-v3';
+const CACHE_NAME = 'yorunge-app-v13';
 const APP_SHELL = [
   './',
   './home.html',
-  './index.html',
   './planlayici.html',
   './notlar.html',
   './pomodoro.html',
+  './galaksi.html',
   './manifest.webmanifest',
   './app-tools.js',
+  './sync-client.js',
+  './galaksi.js',
   './pwa.js',
   './assets/yorunge-emblem.png',
   './assets/pwa-icon-192.png',

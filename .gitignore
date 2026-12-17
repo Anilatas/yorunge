@@ -1,5 +1,6 @@
 # Retained local copy of the original PomoPro project
 _archive/
+/data/
 
 # Editor and operating-system files
 .vscode/

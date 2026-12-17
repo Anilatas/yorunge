@@ -9,6 +9,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/pwa-icon-192.png">
   <link rel="icon" type="image/png" href="assets/yorunge-emblem.png">
+  <script src="sync-client.js"></script>
+  <script src="galaksi.js"></script>
   <script src="app-tools.js" defer></script>
   <script src="pwa.js" defer></script>
   <title>Yörünge — Ders Çalışma Alanın</title>
@@ -27,24 +29,38 @@
     h1 { margin: 0; color: #f8fafc; font-size: clamp(38px, 8vw, 66px); letter-spacing: -.055em; }
     .hero-copy { max-width: 580px; margin: 16px 0 0; color: #aab8cf; font-size: 16px; line-height: 1.7; }
     .slogan { margin: 9px 0 0; color: #64748b; font-size: 12px; }
+    .galaxy-entry { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 18px; align-items: center; min-height: 178px; margin-bottom: 14px; overflow: hidden; border: 1px solid rgba(129,140,248,.24); border-radius: 22px; background: radial-gradient(circle at 82% 48%,rgba(251,146,60,.16),transparent 11%),radial-gradient(ellipse at 72% 48%,rgba(99,102,241,.24),transparent 34%),linear-gradient(135deg,rgba(15,23,42,.96),rgba(30,41,59,.72)); box-shadow: 0 20px 54px rgba(2,6,23,.28); text-decoration: none; isolation: isolate; }
+    .galaxy-entry::before { position: absolute; z-index: -1; width: 380px; height: 70px; right: 5%; top: 52%; border: 1px solid rgba(165,180,252,.12); border-radius: 50%; content: ''; transform: rotate(-12deg); }
+    .galaxy-entry-copy { padding: 24px 28px; }
+    .galaxy-entry .eyebrow { margin-bottom: 8px; color: #c7d2fe; }
+    .galaxy-entry h2 { margin: 0 0 8px; color: #f8fafc; font-size: clamp(20px,3vw,28px); }
+    .galaxy-entry-copy > span { display: block; max-width: 510px; color: #b0bdd1; font-size: 13px; line-height: 1.65; }
+    .galaxy-mini-sun { position: relative; width: 118px; height: 118px; margin-right: 52px; border: 1px solid rgba(254,240,138,.7); border-radius: 50%; background: radial-gradient(circle at 34% 28%,#fffde6 0 8%,#fde68a 18%,#fb923c 43%,#ea580c 68%,#7c2d12 100%); box-shadow: inset -12px -12px 20px rgba(124,45,18,.72),0 0 24px 8px rgba(251,146,60,.42),0 0 58px 18px rgba(249,115,22,.18); transform: perspective(260px) rotateX(8deg) rotateY(-10deg); animation: homeSunPulse 4s ease-in-out infinite; }
+    .galaxy-mini-sun::before { position: absolute; inset: 10px; border: 1px solid rgba(255,247,198,.42); border-radius: 50%; background: repeating-radial-gradient(circle at 35% 30%,rgba(255,255,255,.22) 0 2px,transparent 2px 8px); content: ''; animation: homeSunTexture 14s linear infinite; }
+    .galaxy-mini-sun::after { position: absolute; width: 168px; height: 54px; left: -25px; top: 31px; border: 1px solid rgba(253,230,138,.22); border-radius: 50%; content: ''; transform: rotate(-18deg); }
+    .galaxy-entry-meta { display: flex; gap: 8px; align-items: center; margin-top: 14px; color: #c7d2fe; font-size: 12px; font-weight: 800; }
+    .galaxy-entry-meta strong { color: #fde68a; }
     .tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
     .tool-card { min-height: 150px; padding: 20px; border: 1px solid rgba(148,163,184,.16); border-radius: 18px; background: rgba(15,23,42,.58); text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
     .tool-card:hover { transform: translateY(-3px); border-color: rgba(96,165,250,.55); background: rgba(30,41,59,.82); }
     .tool-icon { display: block; margin-bottom: 13px; font-size: 25px; }
     .tool-card strong { display: block; margin-bottom: 6px; color: #f1f5f9; font-size: 14px; }
     .tool-card span:last-child { color: #94a3b8; font-size: 12px; line-height: 1.5; }
-    @media (max-width: 760px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 460px) { .page { padding: 16px 14px 28px; } .tools { grid-template-columns: 1fr; } .tool-card { min-height: 0; } }
+    @keyframes homeSunPulse { 0%,100% { box-shadow: inset -12px -12px 20px rgba(124,45,18,.72),0 0 24px 8px rgba(251,146,60,.42),0 0 58px 18px rgba(249,115,22,.18); } 50% { box-shadow: inset -12px -12px 20px rgba(124,45,18,.72),0 0 32px 12px rgba(251,146,60,.54),0 0 74px 24px rgba(249,115,22,.24); } }
+    @keyframes homeSunTexture { to { transform: rotate(360deg) scale(1.04); } }
+    @media (max-width: 900px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .galaxy-entry { grid-template-columns: 1fr auto; } .galaxy-mini-sun { width: 92px; height: 92px; margin-right: 28px; } .galaxy-mini-sun::after { width: 132px; height: 42px; left: -20px; top: 24px; } .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 460px) { .page { padding: 16px 14px 28px; } .galaxy-entry { grid-template-columns: 1fr; } .galaxy-entry-copy { padding: 20px; } .galaxy-mini-sun { position: absolute; right: 18px; bottom: 18px; width: 62px; height: 62px; opacity: .72; } .galaxy-mini-sun::after { width: 82px; height: 28px; left: -10px; top: 16px; } .galaxy-entry-copy > span { max-width: calc(100% - 70px); } .tools { grid-template-columns: 1fr; } .tool-card { min-height: 0; } }
   </style>
 </head>
 <body data-theme="dark">
   <div class="page">
     <nav class="nav-bar" aria-label="Ana gezinme">
       <a href="home.html" class="brand-link" aria-label="Yörünge giriş sayfası"><img src="assets/yorunge-emblem.png" alt=""><span>Yörünge</span></a>
-      <a href="index.html" class="nav-btn">📐 Soru Çözücü</a>
       <a href="planlayici.html" class="nav-btn">📅 Haftalık Program</a>
       <a href="notlar.html" class="nav-btn">📝 Notlar</a>
       <a href="pomodoro.html" class="nav-btn">⏱️ Pomodoro</a>
+      <a href="galaksi.html" class="nav-btn">🌌 Galaksi</a>
     </nav>
     <main>
       <section class="hero" aria-labelledby="welcomeTitle">
@@ -54,13 +70,37 @@
         <p class="hero-copy">Programını düzenle, notlarını biriktir ve odak zamanını yönet. İhtiyacın olan çalışma araçları tek bir yerde.</p>
         <p class="slogan">Farklı araçlarla kendi ders çalışma yörüngeni oluştur.</p>
       </section>
+      <a class="galaxy-entry" href="galaksi.html" aria-label="Yörünge Galaksisine git">
+        <div class="galaxy-entry-copy">
+          <p class="eyebrow">Odak galaksin</p>
+          <h2>Yıldız tozu ile evrenini genişlet</h2>
+          <span>Odak oturumların gezegenlere, yörüngelere ve yeni araştırmalara dönüşür.</span>
+          <div class="galaxy-entry-meta"><strong id="galaxyHomePoints">0 ✦</strong><span id="galaxyHomeLevel">Seviye 1</span></div>
+        </div>
+        <div class="galaxy-mini-sun" aria-hidden="true"></div>
+      </a>
       <section class="tools" aria-label="Çalışma araçları">
         <a class="tool-card" href="planlayici.html"><span class="tool-icon" aria-hidden="true">📅</span><strong>Haftalık Program</strong><span>Haftanı planla ve ilerlemeni takip et.</span></a>
         <a class="tool-card" href="notlar.html"><span class="tool-icon" aria-hidden="true">📝</span><strong>Ders Notları</strong><span>Notlarını yaz, fotoğraf ekle ve çizim yap.</span></a>
         <a class="tool-card" href="pomodoro.html"><span class="tool-icon" aria-hidden="true">⏱️</span><strong>Pomodoro</strong><span>Odaklanma oturumlarını başlat ve kaydet.</span></a>
-        <a class="tool-card" href="index.html"><span class="tool-icon" aria-hidden="true">📐</span><strong>Soru Çözücü</strong><span>Soru çözüm aracı şu anda bakımda.</span></a>
+        <a class="tool-card" href="galaksi.html"><span class="tool-icon" aria-hidden="true">🌌</span><strong>Yörünge Galaksisi</strong><span>Odaklan, yıldız tozu kazan ve gezegenleri keşfet.</span></a>
       </section>
     </main>
   </div>
+  <script>
+    (async () => {
+      if (window.yorungeSync) await window.yorungeSync.ready;
+      if (!window.yorungeGalaxy) return;
+      const snapshot = window.yorungeGalaxy.getSnapshot();
+      document.getElementById('galaxyHomePoints').textContent = `${snapshot.state.points} ✦`;
+      document.getElementById('galaxyHomeLevel').textContent = `Seviye ${snapshot.level}`;
+      window.addEventListener('storage', (event) => {
+        if (event.key !== 'yorunge_galaxy_v1') return;
+        const next = window.yorungeGalaxy.getSnapshot();
+        document.getElementById('galaxyHomePoints').textContent = `${next.state.points} ✦`;
+        document.getElementById('galaxyHomeLevel').textContent = `Seviye ${next.level}`;
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "name": "Yörünge — Ders Çalışma Asistanı",
   "short_name": "Yörünge",
-  "description": "Haftalık program, ders notları ve Pomodoro çalışma araçları.",
+  "description": "Haftalık program, ders notları, Pomodoro ve galaksi keşfi.",
   "lang": "tr",
   "start_url": "./home.html",
   "scope": "./",

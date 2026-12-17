@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/pwa-icon-192.png">
 <link rel="icon" type="image/png" href="assets/yorunge-emblem.png">
+<script src="sync-client.js"></script>
+<script src="galaksi.js"></script>
 <script src="app-tools.js" defer></script>
 <script src="pwa.js" defer></script>
 <title>Yörünge — Pomodoro</title>
@@ -94,10 +96,10 @@
 <div class="page">
   <nav class="nav-bar" aria-label="Ana gezinme">
     <a href="home.html" class="brand-link" aria-label="Yörünge giriş sayfası"><img src="assets/yorunge-emblem.png" alt=""><span>Yörünge</span></a>
-    <a href="index.html" class="nav-btn">📐 Soru Çözücü</a>
     <a href="planlayici.html" class="nav-btn">📅 Haftalık Program</a>
     <a href="notlar.html" class="nav-btn">📝 Notlar</a>
     <a href="pomodoro.html" class="nav-btn active" aria-current="page">⏱️ Pomodoro</a>
+    <a href="galaksi.html" class="nav-btn">🌌 Galaksi</a>
   </nav>
   <header class="page-heading">
     <div><h1>⏱️ Pomodoro</h1><p class="subtitle">Odaklanma oturumlarını başlat, tamamlanan çalışmalarını takip et.</p></div>
@@ -148,9 +150,11 @@
 <audio id="alarmAudio" src="assets/pomo-alarm.mp3" preload="auto"></audio>
 <div id="toast" class="toast" role="status" hidden></div>
 <script>
-(() => {
+(async () => {
+  await window.yorungeSync.ready;
   const PROFILE_KEY = 'pomo_profiles';
   const HISTORY_KEY = 'pomo_history';
+  const FOCUS_ARCHIVE_KEY = 'pomo_weekly_focus_v1';
   const ACTIVE_PROFILE_KEY = 'pomo_active_profile';
   const TIMER_STATE_KEY = 'pomo_timer_state_v1';
   const MODES = {
@@ -173,6 +177,7 @@
     themeToggle: document.getElementById('themeToggle')
   };
   let toastTimer = null;
+  let alarmStopTimer = null;
   let alarmAudioContext = null;
 
   function readJson(key, fallback, expected) {
@@ -211,6 +216,16 @@
 
   let profiles = normalizeProfiles(readJson(PROFILE_KEY, {}, (value) => value && typeof value === 'object' && !Array.isArray(value)));
   let history = readJson(HISTORY_KEY, [], Array.isArray).filter((entry) => entry && typeof entry === 'object');
+  let focusArchive = readJson(FOCUS_ARCHIVE_KEY, {}, (value) => (
+    value && typeof value === 'object' && !Array.isArray(value)
+    && Object.entries(value).every(([weekStart, summary]) => (
+      /^\d{4}-\d{2}-\d{2}$/.test(weekStart)
+      && summary && typeof summary === 'object' && !Array.isArray(summary)
+      && Number.isFinite(summary.minutes) && summary.minutes >= 0
+      && Array.isArray(summary.dates)
+      && summary.dates.every((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
+    ))
+  ));
   let activeProfile = localStorage.getItem(ACTIVE_PROFILE_KEY) || 'varsayilan';
   if (!profiles[activeProfile]) activeProfile = Object.keys(profiles)[0];
   let currentMode = 'work';
@@ -356,6 +371,7 @@
     const mode = currentMode;
     history.push({
       date: `${now.getDate()}/${now.getMonth() + 1} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      sessionId: `${now.getTime()}-${Math.random().toString(36).slice(2)}`,
       completedAt: now.toISOString(),
       profile: activeProfile,
       mode,
@@ -363,6 +379,40 @@
     });
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     renderHistory();
+    if (mode !== 'work') return 0;
+    try {
+      return window.yorungeGalaxy.awardFocusSession({
+        sessionId: history[history.length - 1].sessionId,
+        minutes: Number(duration),
+        completedAt: now.toISOString()
+      });
+    } catch (error) {
+      console.error('Galaksi odak ödülü kaydedilemedi:', error);
+      return null;
+    }
+  }
+
+  function getWeekStartKey(date) {
+    const monday = new Date(date);
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+  }
+
+  function archiveFocusHistory() {
+    history.filter((item) => item.mode === 'work' && typeof item.completedAt === 'string').forEach((item) => {
+      const completedAt = new Date(item.completedAt);
+      const minutes = Math.max(0, Number(item.duration) || 0);
+      if (!Number.isFinite(completedAt.getTime()) || !minutes) return;
+
+      const weekStart = getWeekStartKey(completedAt);
+      const dateKey = `${completedAt.getFullYear()}-${String(completedAt.getMonth() + 1).padStart(2, '0')}-${String(completedAt.getDate()).padStart(2, '0')}`;
+      const summary = focusArchive[weekStart] || { minutes: 0, dates: [] };
+      summary.minutes += minutes;
+      if (!summary.dates.includes(dateKey)) summary.dates.push(dateKey);
+      focusArchive[weekStart] = summary;
+    });
+    localStorage.setItem(FOCUS_ARCHIVE_KEY, JSON.stringify(focusArchive));
   }
 
   function unlockAlarm() {
@@ -408,12 +458,28 @@
     deadline = null;
     segmentStartedAt = null;
     remainingSeconds = 0;
-    saveHistoryEntry();
+    const pointsEarned = saveHistoryEntry();
     setStatus(`${MODES[currentMode].label} tamamlandı`, true);
     updateDisplay();
+    clearTimeout(alarmStopTimer);
+    elements.alarm.pause();
     elements.alarm.currentTime = 0;
-    elements.alarm.play().catch(() => playFallbackAlarm());
-    showToast(`${MODES[currentMode].label} oturumu tamamlandı.`);
+    try {
+      const playback = elements.alarm.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => playFallbackAlarm());
+    } catch {
+      playFallbackAlarm();
+    }
+    alarmStopTimer = setTimeout(() => {
+      elements.alarm.pause();
+      elements.alarm.currentTime = 0;
+    }, 3000);
+    const rewardMessage = currentMode === 'work'
+      ? pointsEarned === null
+        ? ' Galaksi ödülü kaydedilemedi.'
+        : ` +${pointsEarned} yıldız tozu kazandın.`
+      : '';
+    showToast(`${MODES[currentMode].label} oturumu tamamlandı.${rewardMessage}`);
     saveTimerState();
   }
 
@@ -524,7 +590,8 @@
       const top = document.createElement('div');
       top.className = 'history-item-top';
       const label = document.createElement('span');
-      label.textContent = `${MODES[item.mode]?.label || 'Oturum'} · ${item.profile || 'Varsayılan'}`;
+      const profileName = item.profile === 'varsayilan' || !item.profile ? 'Varsayılan' : item.profile;
+      label.textContent = `${MODES[item.mode]?.label || 'Oturum'} · ${profileName}`;
       const duration = document.createElement('span');
       duration.textContent = `${Number(item.duration) || 0} dk`;
       const date = document.createElement('small');
@@ -583,6 +650,7 @@
   document.getElementById('deleteProfileBtn').addEventListener('click', deleteActiveProfile);
   document.getElementById('clearHistoryBtn').addEventListener('click', () => {
     if (!history.length || !confirm('Tamamlanmış çalışma geçmişi silinsin mi?')) return;
+    archiveFocusHistory();
     history = [];
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     renderHistory();

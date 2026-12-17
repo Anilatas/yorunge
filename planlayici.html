@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/pwa-icon-192.png">
 <link rel="icon" type="image/png" href="assets/yorunge-emblem.png">
+<script src="sync-client.js"></script>
 <script src="app-tools.js" defer></script>
 <script src="pwa.js" defer></script>
 <title>Yörünge — Haftalık Program</title>
@@ -614,10 +615,10 @@
 <div class="container">
   <div class="nav-bar">
     <a href="home.html" class="brand-link" aria-label="Yörünge giriş sayfası"><img src="assets/yorunge-emblem.png" alt=""><span>Yörünge</span></a>
-    <a href="index.html" class="nav-btn">📐 Soru Çözücü</a>
     <a href="planlayici.html" class="nav-btn active">📅 Haftalık Program</a>
     <a href="notlar.html" class="nav-btn">📝 Notlar</a>
     <a href="pomodoro.html" class="nav-btn">⏱️ Pomodoro</a>
+    <a href="galaksi.html" class="nav-btn">🌌 Galaksi</a>
   </div>
 
   <div class="top-shell">
@@ -844,6 +845,8 @@
 </div>
 
 <script>
+  (async () => {
+  await window.yorungeSync.ready;
   const daysOfWeek = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
   const mobileDayLabels = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   let mobileSelectedDay = daysOfWeek[(new Date().getDay() + 6) % 7];
@@ -858,7 +861,7 @@
     focusedTime: true,
     focusedDays: true,
     focusRatio: true,
-    subjectGoals: true
+    subjectGoals: false
   };
 
   function getWeekStartDate(date = new Date()) {
@@ -1122,16 +1125,21 @@
       const visible = { ...DEFAULT_PROGRESS_VISIBILITY };
       if (saved.visible && typeof saved.visible === 'object' && !Array.isArray(saved.visible)) {
         Object.keys(visible).forEach((item) => {
-          if (typeof saved.visible[item] === 'boolean') visible[item] = saved.visible[item];
+          if (item === 'subjectGoals') {
+            if (saved.subjectGoalsSet === true && typeof saved.visible[item] === 'boolean') visible[item] = saved.visible[item];
+          } else if (typeof saved.visible[item] === 'boolean') {
+            visible[item] = saved.visible[item];
+          }
         });
       }
       return {
         collapsed: typeof saved.collapsed === 'boolean' ? saved.collapsed : false,
+        subjectGoalsSet: saved.subjectGoalsSet === true,
         visible
       };
     } catch (error) {
       console.error('Haftalık ilerleme tercihleri yüklenemedi:', error);
-      return { collapsed: false, visible: { ...DEFAULT_PROGRESS_VISIBILITY } };
+      return { collapsed: false, subjectGoalsSet: false, visible: { ...DEFAULT_PROGRESS_VISIBILITY } };
     }
   }
 
@@ -1185,6 +1193,7 @@
     document.querySelectorAll('[data-progress-preference]').forEach((input) => {
       input.addEventListener('change', () => {
         progressPreferences.visible[input.dataset.progressPreference] = input.checked;
+        if (input.dataset.progressPreference === 'subjectGoals') progressPreferences.subjectGoalsSet = true;
         applyProgressVisibility();
         saveProgressPreferences();
       });
@@ -1399,8 +1408,20 @@
       const completedAt = new Date(entry.completedAt);
       return Number.isFinite(completedAt.getTime()) && completedAt >= weekStartDate && completedAt < weekEndDate;
     });
-    const focusedMinutes = focusEntries.reduce((sum, entry) => sum + Math.max(0, Number(entry.duration) || 0), 0);
-    const focusedDates = new Set(focusEntries.map((entry) => toDateKey(new Date(entry.completedAt))));
+    let focusArchive = {};
+    try {
+      const savedArchive = JSON.parse(localStorage.getItem('pomo_weekly_focus_v1') || '{}');
+      if (savedArchive && typeof savedArchive === 'object' && !Array.isArray(savedArchive)) focusArchive = savedArchive;
+    } catch (error) {
+      console.error('Pomodoro haftalık özeti okunamadı:', error);
+    }
+    const archivedFocus = focusArchive[weekStart];
+    const focusedMinutes = focusEntries.reduce((sum, entry) => sum + Math.max(0, Number(entry.duration) || 0), 0)
+      + (Number.isFinite(archivedFocus?.minutes) ? Math.max(0, archivedFocus.minutes) : 0);
+    const focusedDates = new Set([
+      ...focusEntries.map((entry) => toDateKey(new Date(entry.completedAt))),
+      ...(Array.isArray(archivedFocus?.dates) ? archivedFocus.dates : [])
+    ]);
     const progressPercent = plannedMinutes ? Math.round((completedStudyMinutes / plannedMinutes) * 100) : 0;
 
     document.getElementById('weeklyProgressWeek').textContent = formatWeekRange(weekStart);
@@ -2572,6 +2593,7 @@
   window.setInterval(() => {
     if (syncWeekStart()) renderPlanner();
   }, 60000);
+  })();
 </script>
 
 </body>
